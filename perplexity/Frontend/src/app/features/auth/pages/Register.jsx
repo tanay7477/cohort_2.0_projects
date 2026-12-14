@@ -3,7 +3,10 @@ import { Link } from 'react-router'
 import axios from 'axios'
 import './register.css'
 
-const API_URL = 'http://localhost:3000/api/auth'
+// const API_URL = 'http://localhost:3000/api/auth'
+
+const BASE_URL = import.meta.env.PROD ? '' : 'http://localhost:3000'
+const API_URL = `${BASE_URL}/api/auth`
 
 // validator ({ errors: [{ msg }] }) aur controller ({ message }) dono ke errors padhta hai
 const getErrorMessage = (err, fallback) => {
