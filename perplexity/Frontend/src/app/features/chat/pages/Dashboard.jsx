@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import { useSelector } from 'react-redux'
 import { useChat } from '../hooks/useChat'
 import remarkGfm from 'remark-gfm'
-import './dashboard.css'
+import './Dashboard.css'
 
 const SUGGESTIONS = [
   'Explain how vector databases index data',
