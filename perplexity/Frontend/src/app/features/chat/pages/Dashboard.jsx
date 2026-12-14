@@ -105,7 +105,7 @@ const Dashboard = () => {
       <aside className='pz-sidebar' aria-label='Chat history'>
         <div className='pz-brand'>
           <span className='pz-brand__mark'><Mark /></span>
-          <h1 className='pz-brand__name'>Perplexity</h1>
+          <h1 className='pz-brand__name'>व्यास✦Vani</h1>
         </div>
 
         <ul className='pz-history'>
@@ -135,7 +135,7 @@ const Dashboard = () => {
               <path d='M4 7h16M4 12h16M4 17h10' />
             </svg>
           </button>
-          <span className='pz-topbar__title'>{currentTitle || 'Perplexity'}</span>
+          <span className='pz-topbar__title'>{currentTitle || 'व्यास✦Vani'}</span>
         </header>
 
         <div className='pz-scroll'>

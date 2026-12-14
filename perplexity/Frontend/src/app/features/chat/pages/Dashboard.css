@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,300;1,400&family=Noto+Serif+Devanagari:wght@300;400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ──────────────────────────────────────────────
    Tokens
@@ -111,11 +111,32 @@
 }
 
 .pz-brand__name {
+   display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  line-height: 1.25;
+  font-style: italic;
+  font-weight: 300;
+
+}
+.pz-brand__hi {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 1.3rem;
+  font-weight: 300;
+  letter-spacing: 0; /* Devanagari mein letter-spacing mat lagana, matras toot jaate hain */
+  color: var(--pz-text);
+}
+
+.pz-brand__en {
   font-family: var(--pz-serif);
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.005em;
+  font-size: 1.95rem;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  background: linear-gradient(120deg, var(--pz-accent-hi) 0%, var(--pz-accent) 55%, var(--pz-accent-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .pz-history {
