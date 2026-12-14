@@ -12,6 +12,9 @@ const cookieOptions = {
     maxAge: 24 * 60 * 60 * 1000, // 1 din
 };
 
+const normalizeEmail = (email) =>
+    typeof email === "string" ? email.trim().toLowerCase() : email;
+
 function createVerifyToken(email) {
     return jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "1h" });
 }
@@ -32,7 +35,8 @@ async function sendVerificationEmail(user) {
 
 export async function register(req, res) {
     try {
-        const { username, email, password } = req.body;
+        const { username, password } = req.body;
+        const email = normalizeEmail(req.body.email);
 
         if (!username || !email || !password) {
             return res.status(400).json({ message: "All fields are required", success: false });
@@ -82,14 +86,17 @@ export async function verifyEmail(req, res) {
         const { token } = req.query;
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const user = await userModel.findOne({ email: decoded.email });
 
-        if (!user) {
+        // FIX: user.save() ki jagah updateOne, taaki pre('save') hook
+        // password ko dobara hash na kare
+        const result = await userModel.updateOne(
+            { email: decoded.email },
+            { $set: { verified: true } }
+        );
+
+        if (result.matchedCount === 0) {
             return res.redirect(`${CLIENT_URL()}/login?verified=invalid`);
         }
-
-        user.verified = true;
-        await user.save();
 
         return res.redirect(`${CLIENT_URL()}/login?verified=true`);
     } catch (error) {
@@ -100,7 +107,7 @@ export async function verifyEmail(req, res) {
 
 export async function resendVerification(req, res) {
     try {
-        const { email } = req.body;
+        const email = normalizeEmail(req.body.email);
         const user = await userModel.findOne({ email });
 
         // hamesha same response, taaki koi email check na kar sake
@@ -120,9 +127,19 @@ export async function resendVerification(req, res) {
 
 export async function login(req, res) {
     try {
-        const { username, email, password } = req.body;
+        const { password } = req.body;
+        const email = normalizeEmail(req.body.email);
 
-        const user = await userModel.findOne({ $or: [{ email }, { username }] });
+        // FIX: sirf email se dhundo. Pehle $or me undefined username
+        // galat user match kara sakta tha
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required",
+                success: false,
+            });
+        }
+
+        const user = await userModel.findOne({ email });
 
         if (!user || !(await user.comparePassword(password))) {
             return res.status(400).json({
