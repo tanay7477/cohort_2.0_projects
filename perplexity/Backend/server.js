@@ -1,18 +1,22 @@
-import 'dotenv/config';
-import app from "./src/app.js"; 
-import connectToDB from "./src/config/database.js";
-import { testAi } from "./src/services/ai.service.js"
+import "dotenv/config";
+import app from "./src/app.js";
+import http from "http";
+import connectDB from "./src/config/database.js";
+import { initSocket } from "./src/sockets/server.socket.js";
 
-testAi()
-
-connectToDB()
-    .catch(err => {
-        console.error("Failed to connect to the database:", err);
-        process.exit(1); // Exit the process with an error code
-    })
+const PORT = process.env.PORT || 8000;
 
 
-app.listen(process.env.PORT, () => {
-    console.log(`Server is running on port ${process.env.PORT}`);
-})
+const httpServer = http.createServer(app);
 
+initSocket(httpServer);
+
+connectDB()
+    .catch((err) => {
+        console.error("MongoDB connection failed:", err);
+        process.exit(1);
+    });
+
+httpServer.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

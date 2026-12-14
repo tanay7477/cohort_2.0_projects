@@ -1,20 +1,63 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { useSelector } from 'react-redux'
 import { useChat } from '../hooks/useChat'
 import remarkGfm from 'remark-gfm'
+import './dashboard.css'
 
+const SUGGESTIONS = [
+  'Explain how vector databases index data',
+  'Compare REST and GraphQL for a mobile app',
+  'What changed in the latest React release?',
+]
+
+const Mark = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <circle cx='11' cy='11' r='6.5' />
+    <path d='m20 20-4.2-4.2' />
+  </svg>
+)
+
+const markdownComponents = {
+  a: ({ children, href }) => (
+    <a href={href} target='_blank' rel='noreferrer noopener'>{children}</a>
+  ),
+}
 
 const Dashboard = () => {
   const chat = useChat()
   const [ chatInput, setChatInput ] = useState('')
+  const [ navOpen, setNavOpen ] = useState(false)
+  const [ copiedId, setCopiedId ] = useState(null)
+
   const chats = useSelector((state) => state.chat.chats)
   const currentChatId = useSelector((state) => state.chat.currentChatId)
+
+  const inputRef = useRef(null)
+  const endRef = useRef(null)
+
+  const chatList = Object.values(chats)
+  const messages = chats[ currentChatId ]?.messages ?? []
+  const lastMessage = messages[ messages.length - 1 ]
+  const currentTitle = chats[ currentChatId ]?.title
 
   useEffect(() => {
     chat.initializeSocketConnection()
     chat.handleGetChats()
   }, [])
+
+  // Keep the newest reply in view, including while it streams in.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' })
+  }, [ messages.length, lastMessage?.content ])
+
+  // Grow the composer with its content, up to its max height.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [ chatInput ])
 
   const handleSubmitMessage = (event) => {
     event.preventDefault()
@@ -28,80 +71,157 @@ const Dashboard = () => {
     setChatInput('')
   }
 
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      event.currentTarget.form?.requestSubmit()
+    }
+  }
+
   const openChat = (chatId) => {
-    chat.handleOpenChat(chatId,chats)
+    chat.handleOpenChat(chatId, chats)
+    setNavOpen(false)
+  }
+
+  const useSuggestion = (text) => {
+    setChatInput(text)
+    inputRef.current?.focus()
+  }
+
+  const copyMessage = async (message) => {
+    try {
+      await navigator.clipboard.writeText(message.content)
+      setCopiedId(message.id)
+      setTimeout(() => setCopiedId((id) => (id === message.id ? null : id)), 1800)
+    } catch {
+      /* clipboard unavailable: nothing to confirm */
+    }
   }
 
   return (
-    <main className='min-h-screen w-full bg-[#07090f] p-3 text-white md:p-5'>
-      <section className='mx-auto flex h-[calc(100vh-1.5rem)] w-full gap-4 rounded-3xl border   p-1 md:h-[calc(100vh-2.5rem)] md:gap-6 md:p-1 border-none'>
-        <aside className='hidden h-full w-72 shrink-0 rounded-3xl border  bg-[#080b12] p-4 md:flex md:flex-col'>
-          <h1 className='mb-5 text-3xl font-semibold tracking-tight'>Perplexity</h1>
+    <main className='pz-app' data-nav={navOpen ? 'open' : 'closed'}>
+      <div className='pz-scrim' onClick={() => setNavOpen(false)} />
 
-          <div className='space-y-2'>
-            {Object.values(chats).map((chat,index) => (
+      <aside className='pz-sidebar' aria-label='Chat history'>
+        <div className='pz-brand'>
+          <span className='pz-brand__mark'><Mark /></span>
+          <h1 className='pz-brand__name'>Perplexity</h1>
+        </div>
+
+        <ul className='pz-history'>
+          {chatList.length === 0 && (
+            <li className='pz-history__empty'>Your conversations will appear here.</li>
+          )}
+          {chatList.map((item) => (
+            <li key={item.id}>
               <button
-                onClick={()=>{openChat(chat.id)}}
-                key={index}
                 type='button'
-                className='w-full cursor-pointer rounded-xl border border-white/60 bg-transparent px-3 py-2 text-left text-base font-medium text-white/90 transition hover:border-white hover:text-white'
+                className='pz-history__item'
+                aria-current={item.id === currentChatId}
+                title={item.title}
+                onClick={() => openChat(item.id)}
               >
-                {chat.title}
+                {item.title}
               </button>
-            ))}
-          </div>
-        </aside>
+            </li>
+          ))}
+        </ul>
+      </aside>
 
-        <section className='relative max-w-3/5 mx-auto flex h-full min-w-0 flex-1 flex-col gap-4'>
+      <section className='pz-main'>
+        <header className='pz-topbar'>
+          <button type='button' className='pz-iconbtn' aria-label='Open chat history' onClick={() => setNavOpen(true)}>
+            <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+              <path d='M4 7h16M4 12h16M4 17h10' />
+            </svg>
+          </button>
+          <span className='pz-topbar__title'>{currentTitle || 'Perplexity'}</span>
+        </header>
 
-          <div className='messages flex-1 space-y-3 overflow-y-auto pr-1 pb-30'>
-            {chats[ currentChatId ]?.messages.map((message) => (
-              <div
-                key={message.id}
-                className={`max-w-[82%] w-fit rounded-2xl px-4 py-3 text-sm md:text-base ${message.role === 'user'
-                    ? 'ml-auto rounded-br-none bg-white/12 text-white'
-                    : 'mr-auto border-none text-white/90'
-                  }`}
-              >
-                {message.role === 'user' ? (
-                  <p>{message.content}</p>
+        <div className='pz-scroll'>
+          {messages.length === 0 ? (
+            <div className='pz-empty'>
+              <h2 className='pz-empty__title'>What do you want to know?</h2>
+              <p className='pz-empty__lead'>
+                Ask a question and get a researched answer you can follow up on.
+              </p>
+              <ul className='pz-suggest'>
+                {SUGGESTIONS.map((text) => (
+                  <li key={text}>
+                    <button type='button' className='pz-suggest__btn' onClick={() => useSuggestion(text)}>
+                      {text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className='pz-thread'>
+              {messages.map((message) =>
+                message.role === 'user' ? (
+                  <div key={message.id} className='pz-msg pz-msg--user'>
+                    <p className='pz-msg__bubble'>{message.content}</p>
+                  </div>
                 ) : (
-                  <ReactMarkdown
-                    components={{
-                      p: ({ children }) => <p className='mb-2 last:mb-0'>{children}</p>,
-                      ul: ({ children }) => <ul className='mb-2 list-disc pl-5'>{children}</ul>,
-                      ol: ({ children }) => <ol className='mb-2 list-decimal pl-5'>{children}</ol>,
-                      code: ({ children }) => <code className='rounded bg-white/10 px-1 py-0.5'>{children}</code>,
-                      pre: ({ children }) => <pre className='mb-2 overflow-x-auto rounded-xl bg-black/30 p-3'>{children}</pre>
-                    }}
-                    remarkPlugins={[remarkGfm]}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
-                )}
-              </div>
-            ))}
-          </div>
+                  <div key={message.id} className='pz-msg'>
+                    <span className='pz-msg__avatar'><Mark size={15} /></span>
+                    <div className='pz-msg__body'>
+                      <div className='pz-prose'>
+                        <ReactMarkdown remarkPlugins={[ remarkGfm ]} components={markdownComponents}>
+                          {message.content}
+                        </ReactMarkdown>
+                      </div>
+                      <div className='pz-msg__tools'>
+                        <button
+                          type='button'
+                          className='pz-tool'
+                          data-done={copiedId === message.id}
+                          onClick={() => copyMessage(message)}
+                        >
+                          <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                            {copiedId === message.id ? (
+                              <path d='m5 12 5 5L20 7' />
+                            ) : (
+                              <>
+                                <rect x='9' y='9' width='11' height='11' rx='2.5' />
+                                <path d='M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15' />
+                              </>
+                            )}
+                          </svg>
+                          {copiedId === message.id ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
+              <div ref={endRef} />
+            </div>
+          )}
+        </div>
 
-          <footer className='rounded-3xl w-full absolute bottom-2 border border-white/60 bg-[#080b12] p-4 md:p-5'>
-            <form onSubmit={handleSubmitMessage} className='flex flex-col gap-3 md:flex-row'>
-              <input
-                type='text'
-                value={chatInput}
-                onChange={(event) => setChatInput(event.target.value)}
-                placeholder='Type your message...'
-                className='w-full rounded-2xl border border-white/50 bg-transparent px-4 py-3 text-lg text-white outline-none transition placeholder:text-white/45 focus:border-white/90'
-              />
-              <button
-                type='submit'
-                disabled={!chatInput.trim()}
-                className='rounded-2xl border border-white/60 px-6 py-3 text-lg font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
-              >
-                Send
-              </button>
-            </form>
-          </footer>
-        </section>
+        <div className='pz-dock'>
+          <form className='pz-composer' onSubmit={handleSubmitMessage}>
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={chatInput}
+              onChange={(event) => setChatInput(event.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder='Ask anything…'
+              aria-label='Message'
+              className='pz-composer__input'
+            />
+            <button type='submit' className='pz-send' disabled={!chatInput.trim()} aria-label='Send message'>
+              <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                <path d='M12 19V5M5 12l7-7 7 7' />
+              </svg>
+            </button>
+          </form>
+          <p className='pz-hint'>
+            <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+          </p>
+        </div>
       </section>
     </main>
   )

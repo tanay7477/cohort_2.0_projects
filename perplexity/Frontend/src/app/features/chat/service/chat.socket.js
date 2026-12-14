@@ -1,14 +1,29 @@
+
 import { io } from "socket.io-client";
 
+let socket = null;
 
 export const initializeSocketConnection = () => {
 
-    const socket = io("http://localhost:3000", {
-        withCredentials: true,
-    })
+    // Prevent duplicate connections
+    if (socket?.connected) {
+        return socket;
+    }
 
-    socket.on("connect", () => {
-        console.log("Connected to Socket.IO server")
-    })
+    // Create connection only once
+    if (!socket) {
+        socket = io("http://localhost:3000", {
+            withCredentials: true,
+        });
 
-}
+        socket.on("connect", () => {
+            console.log("Connected to Socket.IO:", socket.id);
+        });
+
+        socket.on("disconnect", (reason) => {
+            console.log("Socket disconnected:", reason);
+        });
+    }
+
+    return socket;
+};

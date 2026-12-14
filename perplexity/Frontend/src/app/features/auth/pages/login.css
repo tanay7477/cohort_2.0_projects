@@ -1,0 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+
+/* ──────────────────────────────────────────────
+   Login — same obsidian + champagne system as the
+   chat UI. The card is the memorable element: when
+   a field is focused, a thin arc of light travels
+   its edge.
+   ────────────────────────────────────────────── */
+@property --pz-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.pz-auth {
+  --pz-bg: #0c0d10;
+  --pz-panel: #111216;
+  --pz-raise-solid: #191a20;
+  --pz-line: #22242b;
+  --pz-line-strong: #343742;
+  --pz-text: #f1eee8;
+  --pz-soft: #c4c0b8;
+  --pz-muted: #878480;
+  --pz-accent: #d9b97a;
+  --pz-accent-hi: #f0dba8;
+  --pz-accent-lo: #a8843f;
+  --pz-accent-ink: #1c1407;
+
+  --pz-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --pz-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 2.5rem 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(48rem 26rem at 50% 0%, rgba(217, 185, 122, 0.09), transparent 70%),
+    var(--pz-bg);
+  color: var(--pz-text);
+  font-family: var(--pz-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.pz-auth *,
+.pz-auth *::before,
+.pz-auth *::after {
+  box-sizing: border-box;
+}
+
+.pz-auth ::selection {
+  background: var(--pz-accent);
+  color: var(--pz-accent-ink);
+}
+
+.pz-auth button,
+.pz-auth input {
+  font: inherit;
+  color: inherit;
+}
+
+.pz-auth :focus-visible {
+  outline: 2px solid var(--pz-accent);
+  outline-offset: 2px;
+}
+
+/* Card */
+.pz-auth__card {
+  position: relative;
+  width: min(100%, 26rem);
+  padding: 2.5rem 2.25rem 2rem;
+  border-radius: 1.6rem;
+  background: linear-gradient(180deg, #15161b 0%, var(--pz-panel) 100%);
+  box-shadow:
+    0 0 0 1px var(--pz-line-strong),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  animation: pz-auth-rise 0.8s var(--pz-ease) both;
+  transition: box-shadow 0.3s ease;
+}
+
+.pz-auth__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--pz-angle),
+    transparent 0%,
+    transparent 55%,
+    rgba(217, 185, 122, 0.15) 70%,
+    var(--pz-accent-hi) 88%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: pz-auth-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+.pz-auth__card:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(217, 185, 122, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 40px 90px -30px rgba(217, 185, 122, 0.18);
+}
+
+.pz-auth__card:focus-within::before {
+  opacity: 1;
+}
+
+/* Heading */
+.pz-auth__title {
+  margin: 0;
+  font-family: var(--pz-serif);
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #cfcac0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pz-auth__lead {
+  margin: 0.75rem 0 0;
+  color: var(--pz-muted);
+  font-size: 0.96rem;
+}
+
+/* Form */
+.pz-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-top: 2rem;
+}
+
+.pz-auth__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pz-auth__label {
+  color: var(--pz-soft);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.pz-auth__input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  outline: 0;
+  background: #0a0b0e;
+  color: var(--pz-text);
+  font-size: 1rem;
+  box-shadow: 0 0 0 1px var(--pz-line), 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.pz-auth__input::placeholder {
+  color: #5d5b57;
+}
+
+.pz-auth__input:hover {
+  box-shadow: 0 0 0 1px var(--pz-line-strong);
+}
+
+.pz-auth__input:focus {
+  background: #0d0e12;
+  box-shadow: 0 0 0 1px var(--pz-accent), 0 0 0 4px rgba(217, 185, 122, 0.16);
+}
+
+/* Autofill keeps the dark surface */
+.pz-auth__input:-webkit-autofill,
+.pz-auth__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--pz-text);
+  -webkit-box-shadow: 0 0 0 1000px #0d0e12 inset, 0 0 0 1px var(--pz-accent);
+  caret-color: var(--pz-text);
+}
+
+/* Submit */
+.pz-auth__submit {
+  margin-top: 0.4rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: linear-gradient(145deg, var(--pz-accent-hi) 0%, var(--pz-accent) 50%, var(--pz-accent-lo) 100%);
+  color: var(--pz-accent-ink);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 14px 30px -14px rgba(217, 185, 122, 0.55);
+  cursor: pointer;
+  transition: transform 0.25s var(--pz-ease), box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.pz-auth__submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 0 0 5px rgba(217, 185, 122, 0.16),
+    0 14px 30px -14px rgba(217, 185, 122, 0.6);
+}
+
+.pz-auth__submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.pz-auth__submit:disabled {
+  background: var(--pz-raise-solid);
+  color: var(--pz-muted);
+  box-shadow: 0 0 0 1px var(--pz-line);
+  cursor: not-allowed;
+}
+
+/* Footer */
+.pz-auth__foot {
+  margin: 1.6rem 0 0;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--pz-line);
+  color: var(--pz-muted);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.pz-auth__link {
+  color: var(--pz-accent-hi);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 185, 122, 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.pz-auth__link:hover {
+  text-decoration-color: var(--pz-accent);
+}
+
+/* Motion */
+@keyframes pz-auth-spin {
+  to { --pz-angle: 360deg; }
+}
+
+@keyframes pz-auth-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-auth *,
+  .pz-auth *::before,
+  .pz-auth *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .pz-auth {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .pz-auth__card {
+    padding: 2rem 1.4rem 1.6rem;
+  }
+
+  .pz-auth__title {
+    font-size: 2.3rem;
+  }
+}

@@ -1,95 +1,138 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router'
+import axios from 'axios'
+import './register.css'
+
+const API_URL = 'http://localhost:3000/api/auth'
+
+// validator ({ errors: [{ msg }] }) aur controller ({ message }) dono ke errors padhta hai
+const getErrorMessage = (err, fallback) => {
+  const data = err?.response?.data
+  return data?.errors?.[0]?.msg || data?.errors?.[0]?.message || data?.message || err?.message || fallback
+}
 
 const Register = () => {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
 
-  const submitForm = (event) => {
+  const submitForm = async (event) => {
     event.preventDefault()
+    setError('')
+    setLoading(true)
 
-    const payload = {
-      username,
-      email,
-      password,
+    try {
+      await axios.post(
+        `${API_URL}/register`,
+        { username, email, password },
+        { withCredentials: true }
+      )
+      setSent(true)
+    } catch (err) {
+      console.error('Register failed:', JSON.stringify(err.response?.data) || err.message)
+      setError(getErrorMessage(err, 'Registration failed. Please try again.'))
+    } finally {
+      setLoading(false)
     }
-
-    console.log('Register payload:', payload)
   }
 
-  return (
-    <section className="min-h-screen bg-zinc-950 px-4 py-10 text-zinc-100 sm:px-6 lg:px-8">
-      <div className="mx-auto flex min-h-[85vh] w-full max-w-5xl items-center justify-center">
-        <div className="w-full max-w-md rounded-2xl border border-[#31b8c6]/40 bg-zinc-900/70 p-8 shadow-2xl shadow-black/50 backdrop-blur">
-          <h1 className="text-3xl font-bold text-[#31b8c6]">
-            Create Account
-          </h1>
-          <p className="mt-2 text-sm text-zinc-300">
-            Register with your username, email, and password.
+  if (sent) {
+    return (
+      <section className="pz-auth">
+        <div className="pz-auth__card">
+          <h1 className="pz-auth__title">Check your email</h1>
+          <p className="pz-auth__lead">
+            We sent a verification link to {email}. Click it to activate your
+            account, then log in.
           </p>
-
-          <form onSubmit={submitForm} className="mt-8 space-y-5">
-            <div>
-              <label htmlFor="username" className="mb-2 block text-sm font-medium text-zinc-200">
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="Choose a username"
-                required
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-4 py-3 text-zinc-100 outline-none ring-0 transition focus:border-[#31b8c6] focus:shadow-[0_0_0_3px_rgba(49,184,198,0.25)]"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-zinc-200">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                required
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-4 py-3 text-zinc-100 outline-none ring-0 transition focus:border-[#31b8c6] focus:shadow-[0_0_0_3px_rgba(49,184,198,0.25)]"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-medium text-zinc-200">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Create a password"
-                required
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-4 py-3 text-zinc-100 outline-none ring-0 transition focus:border-[#31b8c6] focus:shadow-[0_0_0_3px_rgba(49,184,198,0.25)]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-[#31b8c6] px-4 py-3 font-semibold text-zinc-950 transition hover:bg-[#45c7d4] focus:outline-none focus:shadow-[0_0_0_3px_rgba(49,184,198,0.35)]"
-            >
-              Register
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-zinc-300">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-[#31b8c6] transition hover:text-[#45c7d4]">
-              Login
+          <p className="pz-auth__foot">
+            <Link to="/login" className="pz-auth__link">
+              Go to login
             </Link>
           </p>
         </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className="pz-auth">
+      <div className="pz-auth__card">
+        <h1 className="pz-auth__title">Create account</h1>
+        <p className="pz-auth__lead">
+          Register with your username, email, and password.
+        </p>
+
+        <form onSubmit={submitForm} className="pz-auth__form">
+          <div className="pz-auth__field">
+            <label htmlFor="username" className="pz-auth__label">
+              Username
+            </label>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="Choose a username"
+              autoComplete="username"
+              required
+              className="pz-auth__input"
+            />
+          </div>
+
+          <div className="pz-auth__field">
+            <label htmlFor="email" className="pz-auth__label">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+              className="pz-auth__input"
+            />
+          </div>
+
+          <div className="pz-auth__field">
+            <label htmlFor="password" className="pz-auth__label">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 8 characters"
+              minLength={8}
+              autoComplete="new-password"
+              required
+              className="pz-auth__input"
+            />
+          </div>
+
+          {error && (
+            <p className="pz-auth__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="pz-auth__submit" disabled={loading}>
+            {loading ? 'Sending…' : 'Register'}
+          </button>
+        </form>
+
+        <p className="pz-auth__foot">
+          Already have an account?{' '}
+          <Link to="/login" className="pz-auth__link">
+            Log in
+          </Link>
+        </p>
       </div>
     </section>
   )
