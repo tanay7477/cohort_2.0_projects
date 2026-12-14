@@ -26,9 +26,7 @@ app.use(cors({
 }))
 
 // Health check
-app.get("/", (req, res) => {
-    res.json({ message: "Server is running" });
-});
+
 
 app.use("/api/auth", authRouter);
 app.use("/api/chats", chatRouter);
@@ -43,5 +41,7 @@ if (process.env.NODE_ENV === "production") {
         res.sendFile(path.join(dist, "index.html"));
     });
 }
+
+
 
 export default app;
