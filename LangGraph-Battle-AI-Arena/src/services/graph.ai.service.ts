@@ -1,10 +1,10 @@
-import { StateSchema, MessagesValue,ReducedValue, StateGraph, START, END } from "@langchain/langgraph";
-import type {GraphNode} from "@langchain/langgraph";
+import { StateSchema, MessagesValue,ReducedValue, StateGraph, START, END , type GraphNode} from "@langchain/langgraph";
+// import type {GraphNode} from "@langchain/langgraph";
 import {HumanMessage} from "@langchain/core/messages"
 import {z} from 'zod'
 
-import {groqModel , cohereModel} from "./models.service.js"
-
+import {groqModel , cohereModel ,geminiModel} from "./models.service.js"
+import {createAgent , providerStrategy} from "langchain"
 //graph node ko as a type ,import kiya 
 
 //what is STATE?
@@ -25,7 +25,12 @@ const State = new StateSchema({
                 return next
               }
   }),
-  judge_recommendation: new ReducedValue(z.object().default({
+  judge_recommendation: new ReducedValue(
+    z.object({
+     solution_1_score: z.number(),
+    solution_2_score: z.number(),
+    winner: z.enum(["solution_1", "solution_2"]),
+    }).default({
               solution_1_score: 0,
               solution_2_score: 0,
               winner: "solution_1" as "solution_1" | "solution_2"
@@ -55,10 +60,56 @@ const solutionNode:GraphNode<typeof State> = async (state:typeof State) =>
       }
 }
 
+const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
+  console.log('invoking judge with state',state)
+  const {solution_1 ,solution_2} = state
+
+  const judge = createAgent({
+    model: geminiModel,
+    tools: [],
+    responseFormat: providerStrategy(z.object({
+      solution_1_score:z.number().min(0).max(10),
+      solution_2_score: z.number().min(0).max(10),
+    }))
+  })
+
+  const judgeResponse = await judge.invoke({
+    messages:[
+      new HumanMessage(
+                      `Judge the following two solutions to the question: ${state.messages[0].text}
+
+                         First solution: ${solution_1}
+
+                         "-------------------------------------------------------------------"
+
+                         Second solution: ${solution_2}
+
+                         Provide a score from 0 to 10 for each solution, 
+                         
+                         where 0 means the solution is completely incorrect or irrelevant, 
+                         
+                         and 10 means the solution is perfect and fully addresses the question.`
+  )
+  ]
+})
+
+  const result = judgeResponse.structuredResponse
+
+   return {
+    judge_recommendation: {
+      ...result,
+      winner: result.solution_1_score >= result.solution_2_score
+        ? ("solution_1" as const)
+        : ("solution_2" as const),
+    },
+  }
+}
 const graph = new StateGraph(State)
       .addNode("solution",solutionNode)
+      .addNode("judge" , judgeNode)
       .addEdge(START, "solution")
-      .addEdge("solution", END)
+      .addEdge("solution", "judge")
+      .addEdge("judge", END)
       .compile()
 
 export default async function(userMessage:string)
@@ -69,7 +120,7 @@ export default async function(userMessage:string)
        ]
   })
       console.log(result)
-      return result.messages
+      return result
 }
 
 

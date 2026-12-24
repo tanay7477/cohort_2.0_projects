@@ -8,7 +8,7 @@ app.get('/health', (req,res)=>{
 })
 
 app.post("/use-graph",async(req,res) => {
-    await useGraph ("what is the capital of France?")
+    await useGraph ("give me an internal detailing of how ai models works, ans in short but more precisely under 80 words  , dont give me genric ans?")
 })
 
 export default app
