@@ -2,10 +2,10 @@ import { ChatGoogle } from "@langchain/google";
 import { ChatCohere } from "@langchain/cohere";
 import { ChatGroq } from "@langchain/groq";
 
-import { CONFIG } from "../config/config.js";
+import  app_config  from "../config/config.js";
 
 export const geminiModel = new ChatGoogle({
-  apiKey: CONFIG.GEMINI_API_KEY,
+  apiKey: app_config.GEMINI_API_KEY,
   model: "gemini-3.8-flash",
 });
 
@@ -16,6 +16,6 @@ export const groqModel = new ChatGroq({
 
 export const cohereModel = new ChatCohere({
   model: "command-r7b-12-2024",
-  apiKey: CONFIG.COHERE_API_KEY,
+  apiKey: app_config.COHERE_API_KEY,
 });
 
