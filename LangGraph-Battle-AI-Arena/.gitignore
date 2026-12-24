@@ -1,2 +1,19 @@
+# dependencies
 node_modules
+
+# environment variables (API keys)
 .env
+
+
+# build output
+dist/
+build/
+*.tsbuildinfo
+
+# logs
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
