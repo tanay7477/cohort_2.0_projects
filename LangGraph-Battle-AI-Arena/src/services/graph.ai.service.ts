@@ -13,6 +13,8 @@ import {createAgent , providerStrategy} from "langchain"
 
 // langchain main types btane ke liye we use zod
 
+//!jahan hum ek proper workflow ke sath chezein krna chahte means maintaing a flow or following a procedure then there we use langraph
+// if we try to create a workflow by vanilla js then usse productivity kam ho jaeji code jada likhna pdega
 const State = new StateSchema({
   messages: MessagesValue,
   solution_1: new ReducedValue(z.string().default(""),{
@@ -92,6 +94,9 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
   )
   ]
 })
+
+//! if you want structured output then you have to create agent 
+
 
   const result = judgeResponse.structuredResponse
 
