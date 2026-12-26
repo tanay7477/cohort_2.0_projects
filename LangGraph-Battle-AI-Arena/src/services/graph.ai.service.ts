@@ -1,7 +1,11 @@
 import { StateSchema, MessagesValue,ReducedValue, StateGraph, START, END , type GraphNode} from "@langchain/langgraph";
+//state graph ke through hum graph bnate
+//stateschema : data that is shared between two nodes , wo jis format main shared hoga , uska format defined by stateschema  
+
 // import type {GraphNode} from "@langchain/langgraph";
 import {HumanMessage} from "@langchain/core/messages"
 import {z} from 'zod'
+// zod for defining type
 
 import {groqModel , cohereModel ,geminiModel} from "./models.service.js"
 import {createAgent , providerStrategy} from "langchain"
