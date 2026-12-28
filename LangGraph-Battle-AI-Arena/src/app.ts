@@ -1,5 +1,5 @@
 import express from 'express'
-import useGraph  from './services/graph.ai.service.js'
+import runGraph  from './services/graph.ai.service.js'
 
 const app = express()
 
@@ -8,7 +8,7 @@ app.get('/health', (req,res)=>{
 })
 
 app.post("/use-graph",async(req,res) => {
-    await useGraph ("give me an internal detailing of how ai models works, ans in short but more precisely under 80 words  , dont give me genric ans?")
+    await runGraph ("give me an internal detailing of how ai models works, ans in short but more precisely under 80 words  , dont give me genric ans?")
 })
 
 export default app

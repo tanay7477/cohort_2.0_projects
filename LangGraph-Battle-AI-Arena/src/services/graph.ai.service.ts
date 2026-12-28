@@ -94,6 +94,9 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
     responseFormat: providerStrategy(z.object({
       solution_1_score:z.number().min(0).max(10),
       solution_2_score: z.number().min(0).max(10),
+      solution_1_reasoning: z.string(),
+      solution_2_reasoning: z.string(),
+
     }))
   })
 
@@ -114,7 +117,10 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
                          
                          where 0 means the solution is completely incorrect or irrelevant, 
                          
-                         and 10 means the solution is perfect and fully addresses the question.`
+                         and 10 means the solution is perfect and fully addresses the question.Also give a proper feedback 
+                        
+
+                         `
   )
   ]
 })
@@ -123,7 +129,7 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
 
 
   const result = judgeResponse.structuredResponse
-
+  console.log("JUDGE RESULT:", result)  
    return {
     judge_recommendation: {
       ...result,
@@ -140,14 +146,17 @@ const graph = new StateGraph(State)
       .addEdge("solution", "judge")
       .addEdge("judge", END)
       .compile()
+// it decides a complete flow of graph data kese kahan jaaega 
 
-export default async function(userMessage:string)
+export default async function runGraph(userMessage:string)
 {
   const result = await graph.invoke({
        messages:[
         new HumanMessage(userMessage)
        ]
   })
+  console.log(result.judge_recommendation.solution_1_reasoning)
+  console.log(result.judge_recommendation.solution_2_reasoning)
       console.log(result)
       return result
 }
