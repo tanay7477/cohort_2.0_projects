@@ -8,7 +8,7 @@ import {z} from 'zod'
 // zod for defining type
 
 import {groqModel , cohereModel ,geminiModel} from "./models.service.js"
-import {createAgent , providerStrategy} from "langchain"
+import {createAgent , providerStrategy , toolStrategy} from "langchain"
 //graph node ko as a type ,import kiya 
 
 //what is STATE?
@@ -19,7 +19,21 @@ import {createAgent , providerStrategy} from "langchain"
 
 //!jahan hum ek proper workflow ke sath chezein krna chahte means maintaing a flow or following a procedure then there we use langraph
 // if we try to create a workflow by vanilla js then usse productivity kam ho jaeji code jada likhna pdega
+
+// State object {
+//              message 0r problem:"",
+//              solution_1: "",
+//              solution_2:"",
+//              judge:{
+//                      solution_1_score:, 
+//                        solution_2_score:,
+//                        solution_1_reasoning,
+//                        solution_2_reasoning
+//                     }
+//                 }
+
 const State = new StateSchema({
+  // message kho yaah user problem
   messages: MessagesValue,
   solution_1: new ReducedValue(z.string().default(""),{
               reducer :(current,next) => {
@@ -35,10 +49,14 @@ const State = new StateSchema({
     z.object({
      solution_1_score: z.number(),
     solution_2_score: z.number(),
+    solution_1_reasoning: z.string(),
+    solution_2_reasoning: z.string(),
     winner: z.enum(["solution_1", "solution_2"]),
     }).default({
               solution_1_score: 0,
               solution_2_score: 0,
+              solution_1_reasoning : "",
+              solution_2_reasoning : "",
               winner: "solution_1" as "solution_1" | "solution_2"
   }),
               {
@@ -49,7 +67,7 @@ const State = new StateSchema({
 )
 })
 
-// <> means yeh input mangega type of state
+// <> means yeh input mangega type of state 
 const solutionNode:GraphNode<typeof State> = async (state:typeof State) => 
   {   
     //start node pe jo userinput deta wo start node se solution node pe ata hai input wo print
@@ -78,6 +96,8 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
       solution_2_score: z.number().min(0).max(10),
     }))
   })
+
+// IF AI se response proper structure format main chhaie ho then hum agent create krte
 
   const judgeResponse = await judge.invoke({
     messages:[
