@@ -29,6 +29,7 @@ export function App() {
   const [input, setInput] = useState('')
   const [draftPreserved, setDraftPreserved] = useState(false)
   const [focusSignal, setFocusSignal] = useState(0)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const threadRef = useRef<HTMLDivElement | null>(null)
 
   const isRunning = rounds.some((r) => r.status === 'loading')
@@ -208,11 +209,13 @@ export function App() {
 
   const handleSelectRound = (roundId: string) => {
     setActiveRoundId(roundId)
+    setMobileMenuOpen(false)
     scrollToRound(roundId)
   }
 
   const handleNewRound = () => {
     if (isRunning) return
+    setMobileMenuOpen(false)
     setFocusSignal((s) => s + 1)
     if (threadRef.current && rounds.length > 0) {
       threadRef.current.scrollTo({
@@ -248,16 +251,69 @@ export function App() {
   }, [rounds])
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-paper text-ink">
-      <LeftRail
-        rounds={rounds}
-        activeRoundId={activeRoundId}
-        isRunning={isRunning}
-        onSelectRound={handleSelectRound}
-        onNewRound={handleNewRound}
-      />
+    <div className="flex h-dvh w-full overflow-hidden bg-paper text-ink">
+      {/* Desktop Left Rail */}
+      <div className="hidden h-full lg:block">
+        <LeftRail
+          rounds={rounds}
+          activeRoundId={activeRoundId}
+          isRunning={isRunning}
+          onSelectRound={handleSelectRound}
+          onNewRound={handleNewRound}
+        />
+      </div>
+
+      {/* Mobile / Tablet Drawer Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Session log"
+        >
+          <div className="h-full shadow-none">
+            <LeftRail
+              rounds={rounds}
+              activeRoundId={activeRoundId}
+              isRunning={isRunning}
+              onSelectRound={handleSelectRound}
+              onNewRound={handleNewRound}
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="Close session log"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex-1 bg-ink/40"
+          />
+        </div>
+      )}
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Mobile / Tablet Top Bar */}
+        <header className="flex shrink-0 items-center justify-between border-b border-rule bg-paper-recessed px-4 py-2.5 lg:hidden">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="cursor-pointer border border-ink bg-paper-lifted px-2.5 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink"
+            >
+              Log ({rounds.length})
+            </button>
+            <span className="font-serif text-[18px] font-bold tracking-[-0.02em] text-ink">
+              Battle Arena
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleNewRound}
+            disabled={isRunning}
+            className="cursor-pointer border border-ink bg-transparent px-2.5 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink disabled:border-rule disabled:text-ink-secondary/60"
+          >
+            + New
+          </button>
+        </header>
+
         <div
           ref={threadRef}
           className="editorial-scroll flex-1 overflow-y-auto overflow-x-hidden"

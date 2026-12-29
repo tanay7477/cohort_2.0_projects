@@ -46,21 +46,21 @@ export function RoundCard({
     return (
       <article
         id={`round-${round.id}`}
-        className="round-enter mx-auto w-full max-w-[1040px] px-8 pt-6 pb-10"
+        className="round-enter mx-auto w-full max-w-[1040px] px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-6 lg:pb-10 2xl:max-w-[1280px]"
         aria-busy="true"
       >
-        <div className="double-rule-top flex items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-secondary">
+        <div className="double-rule-top flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary sm:text-[10.5px]">
           <span>{roundLabel} · Match in progress</span>
           <span className="shrink-0">Waiting on backend</span>
         </div>
 
-        <h2 className="mt-5 font-serif text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink lg:text-[32px]">
+        <h2 className="mt-4 font-serif text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:mt-5 sm:text-[28px] lg:text-[32px]">
           {round.question}
         </h2>
 
         {/* 3-step stage indicator — no fake percentages */}
-        <div className="mt-5 grid grid-cols-3 border border-rule bg-paper-lifted">
-          <div className="flex items-center gap-2.5 border-r border-rule px-3.5 py-2.5">
+        <div className="mt-5 grid grid-cols-1 border border-rule bg-paper-lifted sm:grid-cols-3">
+          <div className="flex items-center gap-2.5 border-b border-rule px-3.5 py-2.5 sm:border-r sm:border-b-0">
             <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center bg-groq font-mono text-[10px] font-medium text-paper">
               01
             </span>
@@ -69,7 +69,7 @@ export function RoundCard({
             </span>
             <span className="drafting-pulse ml-auto inline-block h-[6px] w-[6px] bg-groq" />
           </div>
-          <div className="flex items-center gap-2.5 border-r border-rule px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5 border-b border-rule px-3.5 py-2.5 sm:border-r sm:border-b-0">
             <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center bg-cohere font-mono text-[10px] font-medium text-paper">
               02
             </span>
@@ -89,8 +89,8 @@ export function RoundCard({
         </div>
 
         {/* Side-by-side loading columns */}
-        <div className="mt-5 grid grid-cols-2 border border-rule bg-paper-lifted">
-          <section className="min-w-0 border-t-[4px] border-t-groq border-r border-r-rule p-5">
+        <div className="mt-5 grid grid-cols-1 border border-rule bg-paper-lifted md:grid-cols-2">
+          <section className="min-w-0 border-t-[4px] border-t-groq border-b border-b-rule p-4 sm:p-5 md:border-r md:border-r-rule md:border-b-0">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +128,7 @@ export function RoundCard({
             </div>
           </section>
 
-          <section className="min-w-0 border-t-[4px] border-t-cohere p-5">
+          <section className="min-w-0 border-t-[4px] border-t-cohere p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -179,9 +179,9 @@ export function RoundCard({
             Both models answer independently. Once the backend returns, OpenRouter scores
             both answers and explains the difference here.
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-6 border-t border-rule pt-3 font-mono text-[10px] uppercase tracking-[0.07em] text-ink-secondary">
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-rule pt-3 font-mono text-[10px] uppercase tracking-[0.07em] text-ink-secondary sm:grid-cols-2 sm:gap-6">
             <span>Groq reasoning · Pending</span>
-            <span className="border-l border-rule pl-6">Cohere reasoning · Pending</span>
+            <span className="sm:border-l sm:border-rule sm:pl-6">Cohere reasoning · Pending</span>
           </div>
         </div>
       </article>
@@ -192,16 +192,16 @@ export function RoundCard({
     return (
       <article
         id={`round-${round.id}`}
-        className="round-enter mx-auto w-full max-w-[1040px] px-8 pt-6 pb-10"
+        className="round-enter mx-auto w-full max-w-[1040px] px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-6 lg:pb-10 2xl:max-w-[1280px]"
       >
-        <div className="double-rule-top flex items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em]">
+        <div className="double-rule-top flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] sm:text-[10.5px]">
           <span className="text-error">{roundLabel} · Request failed</span>
           <span className="shrink-0 text-ink-secondary">
             {round.error?.code || 'Error'}
           </span>
         </div>
 
-        <h2 className="mt-5 font-serif text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink lg:text-[32px]">
+        <h2 className="mt-4 font-serif text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:mt-5 sm:text-[28px] lg:text-[32px]">
           {round.question}
         </h2>
 
@@ -280,25 +280,25 @@ export function RoundCard({
   return (
     <article
       id={`round-${round.id}`}
-      className="round-enter mx-auto w-full max-w-[1040px] px-8 pt-6 pb-10"
+      className="round-enter mx-auto w-full max-w-[1040px] px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-6 lg:pb-10 2xl:max-w-[1280px]"
     >
       {/* Double-rule editorial masthead */}
-      <div className="double-rule-top flex items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-secondary">
+      <div className="double-rule-top flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-secondary sm:text-[10.5px]">
         <span>{roundLabel} · Groq vs. Cohere</span>
         <span className="shrink-0">Judged by OpenRouter</span>
       </div>
 
       {/* Question headline */}
-      <h2 className="mt-4 font-serif text-[28px] font-semibold leading-[1.14] tracking-[-0.02em] text-ink lg:text-[32px]">
+      <h2 className="mt-4 font-serif text-[24px] font-semibold leading-[1.14] tracking-[-0.02em] text-ink sm:text-[28px] lg:text-[32px]">
         {round.question}
       </h2>
 
       {/* Two equal comparison columns */}
-      <div className="mt-5 grid grid-cols-2 items-stretch border border-rule">
+      <div className="mt-5 grid grid-cols-1 items-stretch border border-rule md:grid-cols-2">
         {/* LEFT COLUMN — GROQ (solution_1) */}
         <section
           aria-label="Groq answer"
-          className={`flex min-w-0 flex-col border-r border-r-rule p-5 transition-colors ${
+          className={`flex min-w-0 flex-col border-b border-b-rule p-4 transition-colors sm:p-5 md:border-r md:border-r-rule md:border-b-0 ${
             isTie
               ? 'border-t-[4px] border-t-groq bg-paper-lifted'
               : groqIsWinner
@@ -324,7 +324,7 @@ export function RoundCard({
               </p>
             </div>
             <div className="shrink-0 text-right leading-none">
-              <span className="font-serif text-[42px] font-semibold leading-none tracking-[-0.03em] text-groq tabular-nums lg:text-[46px]">
+              <span className="font-serif text-[34px] font-semibold leading-none tracking-[-0.03em] text-groq tabular-nums sm:text-[42px] lg:text-[46px]">
                 {formatScore(judge.solution_1_score)}
               </span>
               <span className="ml-0.5 font-mono text-[11px] text-ink-secondary">
@@ -350,7 +350,7 @@ export function RoundCard({
         {/* RIGHT COLUMN — COHERE (solution_2) */}
         <section
           aria-label="Cohere answer"
-          className={`flex min-w-0 flex-col p-5 transition-colors ${
+          className={`flex min-w-0 flex-col p-4 transition-colors sm:p-5 ${
             isTie
               ? 'border-t-[4px] border-t-cohere bg-paper-lifted'
               : cohereIsWinner
@@ -376,7 +376,7 @@ export function RoundCard({
               </p>
             </div>
             <div className="shrink-0 text-right leading-none">
-              <span className="font-serif text-[42px] font-semibold leading-none tracking-[-0.03em] text-cohere tabular-nums lg:text-[46px]">
+              <span className="font-serif text-[34px] font-semibold leading-none tracking-[-0.03em] text-cohere tabular-nums sm:text-[42px] lg:text-[46px]">
                 {formatScore(judge.solution_2_score)}
               </span>
               <span className="ml-0.5 font-mono text-[11px] text-ink-secondary">
@@ -454,8 +454,8 @@ export function RoundCard({
         </div>
 
         {/* Reasonings aligned directly under their columns */}
-        <div className="grid grid-cols-2">
-          <div className="min-w-0 border-r border-r-rule px-5 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          <div className="min-w-0 border-b border-b-rule px-4 py-3.5 sm:px-5 sm:py-4 md:border-r md:border-r-rule md:border-b-0">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-groq">
               Groq reasoning
             </p>
@@ -463,7 +463,7 @@ export function RoundCard({
               {judge.solution_1_reasoning}
             </p>
           </div>
-          <div className="min-w-0 px-5 py-4">
+          <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-cohere">
               Cohere reasoning
             </p>
