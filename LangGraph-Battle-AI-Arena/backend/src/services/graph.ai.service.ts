@@ -7,7 +7,7 @@ import {HumanMessage} from "@langchain/core/messages"
 import {z} from 'zod'
 // zod for defining type
 
-import {groqModel , cohereModel ,geminiModel} from "./models.service.js"
+import {groqModel , cohereModel ,openROuterModel} from "./models.service.js"
 import {createAgent , providerStrategy , toolStrategy} from "langchain"
 //graph node ko as a type ,import kiya 
 
@@ -84,14 +84,88 @@ const solutionNode:GraphNode<typeof State> = async (state:typeof State) =>
       }
 }
 
+const judgeSchema = z.object({
+  solution_1_score: z.number().min(0).max(10),
+  solution_2_score: z.number().min(0).max(10),
+  solution_1_reasoning: z.string(),
+  solution_2_reasoning: z.string(),
+})
+
 const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
   console.log('invoking judge with state',state)
   const {solution_1 ,solution_2} = state
 
+  const structuredJudge = openROuterModel.withStructuredOutput(judgeSchema, {
+    method: "jsonSchema",
+  })
+
+  const result = await structuredJudge.invoke([
+    new HumanMessage(
+      `Judge the following two solutions to the question: ${state.messages[0].text}
+
+First solution: ${solution_1}
+
+-------------------------------------------------------------------
+
+Second solution: ${solution_2}
+
+Provide a score from 0 to 10 for each solution, where 0 means the solution is completely incorrect or irrelevant, and 10 means the solution is perfect and fully addresses the question. Also give proper feedback for each solution.`
+    ),
+  ])
+
+  console.log("JUDGE RESULT:", result)
+  return {
+    judge_recommendation: {
+      ...result,
+      winner: result.solution_1_score >= result.solution_2_score
+        ? ("solution_1" as const)
+        : ("solution_2" as const),
+    },
+  }
+}
+const graph = new StateGraph(State)
+      .addNode("solution",solutionNode)
+      .addNode("judge" , judgeNode)
+      .addEdge(START, "solution")
+      .addEdge("solution", "judge")
+      .addEdge("judge", END)
+      .compile()
+// it decides a complete flow of graph data kese kahan jaaega 
+
+export default async function runGraph(userMessage:string)
+{
+  const result = await graph.invoke({
+       messages:[
+        new HumanMessage(userMessage)
+       ]
+  })
+  console.log(result.judge_recommendation.solution_1_reasoning)
+  console.log(result.judge_recommendation.solution_2_reasoning)
+      console.log(result)
+      return result
+}
+
+
+//! problems faced
+
+/**
+ * app.ts: POST /use-graph mein hardcoded question tha, express.json() nahi tha, aur res.json(result) nahi bhej raha tha — to frontend ko koi response hi nahi mil sakta tha.
+models.service.ts:
+z-ai/glm-5.3:free free pool pe 429 rate-limit de raha tha.
+reasoning: { enabled: false } nahi tha, to free reasoning models saara time/tokens hidden thinking mein laga ke timeout ho jaate the.
+maxRetries / timeout na hone pe pehle silent retry se 2–5 minute hang hota tha.
+graph.ai.service.ts: Sirf 4 JSON fields lene ke liye createAgent + toolStrategy ka extra tool-calling loop chal raha tha — free models pe ye slow hota hai ya atak jaata hai. Direct withStructuredOutput(..., { method: "jsonSchema" }) se single call mein fast result milta hai.
+ */
+
+
+/**const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
+  console.log('invoking judge with state',state)
+  const {solution_1 ,solution_2} = state
+
   const judge = createAgent({
-    model: geminiModel,
+    model: openROuterModel,
     tools: [],
-    responseFormat: providerStrategy(z.object({
+    responseFormat: toolStrategy(z.object({
       solution_1_score:z.number().min(0).max(10),
       solution_2_score: z.number().min(0).max(10),
       solution_1_reasoning: z.string(),
@@ -138,28 +212,6 @@ const judgeNode:GraphNode<typeof State> = async (state: typeof State)=>{
         : ("solution_2" as const),
     },
   }
-}
-const graph = new StateGraph(State)
-      .addNode("solution",solutionNode)
-      .addNode("judge" , judgeNode)
-      .addEdge(START, "solution")
-      .addEdge("solution", "judge")
-      .addEdge("judge", END)
-      .compile()
-// it decides a complete flow of graph data kese kahan jaaega 
-
-export default async function runGraph(userMessage:string)
-{
-  const result = await graph.invoke({
-       messages:[
-        new HumanMessage(userMessage)
-       ]
-  })
-  console.log(result.judge_recommendation.solution_1_reasoning)
-  console.log(result.judge_recommendation.solution_2_reasoning)
-      console.log(result)
-      return result
-}
-
+} */
 
 
