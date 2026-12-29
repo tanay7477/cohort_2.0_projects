@@ -21,6 +21,8 @@ function isValidBattleResponse(data: unknown): data is BattleResponse {
   )
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+
 export function App() {
   const [rounds, setRounds] = useState<Round[]>([])
   const [activeRoundId, setActiveRoundId] = useState<string | null>(null)
@@ -76,7 +78,7 @@ export function App() {
       const requestTimer = window.setTimeout(() => controller.abort(), 50_000)
 
       try {
-        const response = await fetch('/api/use-graph', {
+        const response = await fetch(`${API_BASE}/use-graph`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ question: trimmed }),

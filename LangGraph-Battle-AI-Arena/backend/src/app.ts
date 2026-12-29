@@ -5,6 +5,19 @@ const app = express()
 
 app.use(express.json())
 
+// Allow cross-origin requests from the deployed frontend (set FRONTEND_URL on Render to restrict)
+app.use((req, res, next) => {
+  const allowedOrigin = process.env.FRONTEND_URL || '*'
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204)
+    return
+  }
+  next()
+})
+
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok' })
 })
