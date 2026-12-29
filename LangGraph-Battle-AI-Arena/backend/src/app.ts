@@ -1,11 +1,17 @@
 import express from 'express'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import runGraph from './services/graph.ai.service.js'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 const app = express()
 
 app.use(express.json())
 
-// Allow cross-origin requests from the deployed frontend (set FRONTEND_URL on Render to restrict)
+// Allow cross-origin requests if frontend is hosted separately
 app.use((req, res, next) => {
   const allowedOrigin = process.env.FRONTEND_URL || '*'
   res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
@@ -18,13 +24,13 @@ app.use((req, res, next) => {
   next()
 })
 
-app.get('/health', (_req, res) => {
+app.get(['/health', '/api/health'], (_req, res) => {
   res.status(200).json({ status: 'ok' })
 })
 
 const GRAPH_TIMEOUT_MS = 45_000
 
-app.post('/use-graph', async (req, res) => {
+app.post(['/use-graph', '/api/use-graph'], async (req, res) => {
   const question =
     typeof req.body?.question === 'string'
       ? req.body.question.trim()
@@ -60,6 +66,15 @@ app.post('/use-graph', async (req, res) => {
     if (timer) clearTimeout(timer)
   }
 })
+
+// Serve built React frontend in single-service production deployment (Render)
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist')
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath))
+  app.get(/.*/, (_req, res) => {
+    res.sendFile(path.join(frontendDistPath, 'index.html'))
+  })
+}
 
 export default app
 
